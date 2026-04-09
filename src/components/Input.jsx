@@ -1,59 +1,69 @@
-import {useState} from "react";
-import {Eye, EyeOff} from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff, ChevronDown } from "lucide-react";
 
-const Input = ({label, value, onChange, placeholder, type, isSelect, options}) => {
-    const [showPassword, setShowPassword] = useState(false);
+const Input = ({ label, value, onChange, placeholder, type, isSelect, options }) => {
+  const [showPassword, setShowPassword] = useState(false);
 
-    const toggleShowPassword = () => {
-        setShowPassword(!showPassword);
-    }
-    return (
-        <div className="mb-4">
-            <label className="text-[13px] text-slate-800 block mb-1">
-                {label}
-            </label>
-            <div className="relative">
-                {isSelect ? (
-                    <select
-                        className="w-full bg-transparent outline-none border border-gray-300 rounded-md py-2 px-3 text-gray-700 leading focus:outline-none focus:border-blue-500"
-                        value={value}
-                        onChange={(e) => onChange(e)}
-                    >
-                        {options.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
-                ): (
-                    <input
-                        className="w-full bg-transparent outline-none border border-gray-300 rounded-md py-2 px-3 pr-10 text-gray-700 leading-tight focus:outline-none focus:border-blue-500"
-                        type={type === 'password' ? (showPassword ? 'text' : 'password') : type}
-                        placeholder={placeholder}
-                        value={value}
-                        onChange={(e) => onChange(e)} />
-                )}
+  const baseInput = `
+    w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800
+    placeholder-gray-400 outline-none
+    transition-all duration-200
+    focus:border-purple-400 focus:ring-2 focus:ring-purple-100
+    hover:border-gray-300
+  `;
 
-                {type === 'password' && (
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer">
-                        {showPassword ? (
-                            <Eye
-                                size={20}
-                                className="text-primary"
-                                onClick={toggleShowPassword}
-                            />
-                        ) : (
-                            <EyeOff
-                                size={20}
-                                className="text-slate-400"
-                                onClick={toggleShowPassword}
-                            />
-                        )}
-                    </span>
-                )}
-            </div>
-        </div>
-    )
-}
+  return (
+    <div className="flex flex-col gap-1.5">
+      {/* Label */}
+      {label && (
+        <label className="text-xs font-semibold text-gray-600 uppercase tracking-widest">
+          {label}
+        </label>
+      )}
+
+      <div className="relative">
+        {isSelect ? (
+          <>
+            <select
+              value={value}
+              onChange={(e) => onChange(e)}
+              className={`${baseInput} appearance-none pr-10 cursor-pointer`}
+            >
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {/* Custom chevron */}
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <ChevronDown size={15} />
+            </span>
+          </>
+        ) : (
+          <input
+            type={type === "password" ? (showPassword ? "text" : "password") : type}
+            placeholder={placeholder}
+            value={value}
+            onChange={(e) => onChange(e)}
+            className={`${baseInput} ${type === "password" ? "pr-10" : ""}`}
+          />
+        )}
+
+        {/* Password toggle */}
+        {type === "password" && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((p) => !p)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-purple-500 transition-colors duration-200"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export default Input;
